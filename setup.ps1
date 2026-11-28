@@ -1,6 +1,6 @@
 param([switch]$AutoConfirm)
 
-$ErrorActionPreference = "Stop"
+$ErrorActionPreference = "Continue"
 Set-Location -Path $PSScriptRoot
 
 $gh = (Get-Command gh -ErrorAction SilentlyContinue).Source
