@@ -1,12 +1,12 @@
 {
-  "generated_at": "2026-11-28T06:41:36Z",
+  "generated_at": "2026-11-28T09:46:51Z",
   "runner": "GitHub Actions",
   "schedule": "every 30 minutes",
   "segment_seconds": 3000,
   "remote": "gdrive:LiveVault",
   "summary": {
     "recorded": 0,
-    "offline": 6,
+    "offline": 7,
     "errors": 0
   },
   "channels": [
@@ -53,6 +53,14 @@
     {
       "name": "@LordKaosLive",
       "ident": "LordKaosLive",
+      "platform": "youtube",
+      "status": "offline",
+      "detail": "",
+      "bytes": 0
+    },
+    {
+      "name": "@keyhhtt",
+      "ident": "keyhhtt",
       "platform": "youtube",
       "status": "offline",
       "detail": "",
