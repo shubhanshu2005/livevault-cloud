@@ -1,0 +1,63 @@
+name: LiveVault cloud recorder
+
+on:
+  schedule:
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: livevault-cloud
+  cancel-in-progress: false
+
+jobs:
+  record:
+    runs-on: ubuntu-latest
+    timeout-minutes: 58
+    env:
+      RCLONE_CONFIG: ${{ runner.temp }}/rclone.conf
+      SEGMENT_SECONDS: "3000"
+      MAX_WORKERS: "4"
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install recorder tools
+        run: |
+          set -e
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg unzip curl
+          python -m pip install --disable-pip-version-check --upgrade yt-dlp streamlink
+          curl -fsSL https://downloads.rclone.org/rclone-current-linux-amd64.zip -o "$RUNNER_TEMP/rclone.zip"
+          unzip -q -o "$RUNNER_TEMP/rclone.zip" -d "$RUNNER_TEMP/rclone"
+          sudo install -m 755 "$RUNNER_TEMP"/rclone/rclone-v*/rclone /usr/local/bin/rclone
+          rclone version | head -n 1
+
+      - name: Install rclone config
+        env:
+          RCLONE_CONF: ${{ secrets.RCLONE_CONF }}
+        run: |
+          set -e
+          if [ -z "${RCLONE_CONF}" ]; then
+            echo "RCLONE_CONF secret is missing. Run setup.ps1 or add the secret in GitHub."
+            exit 1
+          fi
+          printf '%s\n' "$RCLONE_CONF" > "$RCLONE_CONFIG"
+          chmod 600 "$RCLONE_CONFIG"
+          rclone listremotes
+
+      - name: Poll, record and upload
+        run: python cloud_run.py
+
+      - name: Save logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: livevault-logs-${{ github.run_number }}
+          path: logs/
+          if-no-files-found: ignore
+          retention-days: 7
