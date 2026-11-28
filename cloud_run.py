@@ -26,6 +26,7 @@ REMOTE = os.environ.get("RCLONE_REMOTE", "gdrive:LiveVault").rstrip("/")
 CHANNELS_FILE = Path(os.environ.get("CHANNELS_FILE", str(ROOT / "channels.json")))
 SEGMENT_SECONDS = max(60, int(os.environ.get("SEGMENT_SECONDS", "3000")))
 CONCURRENCY = max(1, min(6, int(os.environ.get("MAX_WORKERS", "4"))))
+COOKIE_FILE = Path(os.environ.get("YT_COOKIES_PATH", ""))
 UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/152.0 Safari/537.36"
 PRINT_LOCK = threading.Lock()
 
@@ -68,9 +69,16 @@ def youtube_url(ident: str) -> str:
     return f"https://www.youtube.com/@{ident}/live"
 
 
+def has_cookies() -> bool:
+    return bool(COOKIE_FILE and COOKIE_FILE.exists() and COOKIE_FILE.stat().st_size > 0)
+
+
 def streamlink_probe(url: str) -> str:
     cmd = [sys.executable, "-m", "streamlink", "--stream-url",
-           "--default-stream", "best", url, "best"]
+           "--default-stream", "best"]
+    if has_cookies():
+        cmd += ["--http-cookies", str(COOKIE_FILE)]
+    cmd += [url, "best"]
     try:
         done = subprocess.run(cmd, capture_output=True, text=True, timeout=90)
     except Exception as exc:
@@ -80,37 +88,56 @@ def streamlink_probe(url: str) -> str:
         candidate = line.strip()
         if candidate.startswith("http://") or candidate.startswith("https://"):
             return candidate
+    detail = (done.stderr or "").strip().replace("\n", " ")[-220:]
+    if detail:
+        log(f"streamlink probe detail: {detail}")
     return ""
 
 
 def detect_youtube(ident: str) -> dict | None:
     url = youtube_url(ident)
+    attempts = [
+        ("default", ""),
+        ("tv", "youtube:player_client=tv"),
+        ("android_vr", "youtube:player_client=android_vr"),
+        ("web_safari", "youtube:player_client=web_safari"),
+        ("ios", "youtube:player_client=ios"),
+        ("mweb", "youtube:player_client=mweb"),
+    ]
     info: dict = {}
-    cmd = [sys.executable, "-m", "yt_dlp", "--dump-single-json", "--skip-download",
-           "--no-warnings", url]
-    try:
-        done = subprocess.run(cmd, capture_output=True, text=True, timeout=90)
-        if done.returncode == 0 and done.stdout.strip():
-            info = json.loads(done.stdout)
-    except Exception as exc:
-        log(f"youtube detect metadata failed for {ident}: {exc}")
+    last_status = ""
 
-    live_status = str(info.get("live_status") or "")
-    if live_status == "is_live":
-        return {
-            "platform": "youtube",
-            "id": str(info.get("id") or ""),
-            "title": str(info.get("title") or ident),
-            "url": url,
-            "slug": ident,
-        }
+    for label, extractor_args in attempts:
+        cmd = [sys.executable, "-m", "yt_dlp", "--dump-single-json", "--skip-download",
+               "--no-warnings"]
+        if has_cookies():
+            cmd += ["--cookies", str(COOKIE_FILE)]
+        if extractor_args:
+            cmd += ["--extractor-args", extractor_args]
+        cmd.append(url)
+        try:
+            done = subprocess.run(cmd, capture_output=True, text=True, timeout=90)
+            if done.returncode == 0 and done.stdout.strip():
+                info = json.loads(done.stdout)
+                last_status = str(info.get("live_status") or "")
+                if last_status == "is_live":
+                    log(f"youtube live for {ident} via yt-dlp client={label}")
+                    return {
+                        "platform": "youtube",
+                        "id": str(info.get("id") or ""),
+                        "title": str(info.get("title") or ident),
+                        "url": url,
+                        "slug": ident,
+                    }
+        except Exception as exc:
+            log(f"youtube metadata client={label} failed for {ident}: {exc}")
 
     probe = streamlink_probe(url)
     if not probe:
-        log(f"youtube offline for {ident} (yt-dlp status={live_status or 'none'}; streamlink=no stream)")
+        log(f"youtube offline for {ident} (yt-dlp status={last_status or 'none'}; streamlink=no stream; cookies={'yes' if has_cookies() else 'no'})")
         return None
 
-    log(f"youtube live by streamlink fallback for {ident} (yt-dlp status={live_status or 'none'})")
+    log(f"youtube live for {ident} via streamlink fallback (yt-dlp status={last_status or 'none'}; cookies={'yes' if has_cookies() else 'no'})")
     return {
         "platform": "youtube",
         "id": str(info.get("id") or ""),

@@ -18,6 +18,7 @@ jobs:
     timeout-minutes: 58
     env:
       RCLONE_CONFIG: /home/runner/rclone.conf
+      YT_COOKIES_PATH: /home/runner/youtube_cookies.txt
       SEGMENT_SECONDS: "3000"
       MAX_WORKERS: "4"
     steps:
@@ -52,6 +53,18 @@ jobs:
           printf '%s\n' "$RCLONE_CONF" > "$RCLONE_CONFIG"
           chmod 600 "$RCLONE_CONFIG"
           rclone listremotes
+
+      - name: Install YouTube cookies
+        env:
+          YT_COOKIES: ${{ secrets.YT_COOKIES }}
+        run: |
+          if [ -n "$YT_COOKIES" ]; then
+            printf '%s\n' "$YT_COOKIES" > "$YT_COOKIES_PATH"
+            chmod 600 "$YT_COOKIES_PATH"
+            echo "YouTube cookies installed"
+          else
+            echo "No YouTube cookies secret; using anonymous access"
+          fi
 
       - name: Poll, record and upload
         run: python cloud_run.py

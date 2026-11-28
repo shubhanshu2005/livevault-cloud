@@ -34,6 +34,23 @@ Add the page to the phone home screen:
 - Android Chrome: menu → `Add to Home screen`.
 - iPhone Safari: Share → `Add to Home Screen`.
 
+## YouTube cookies for GitHub runner
+
+GitHub’s datacenter IP is sometimes treated as a bot by YouTube. When that happens,
+yt-dlp and streamlink report every YouTube channel as offline even while the channel is live
+on a home connection.
+
+The local laptop recorder is unaffected. For laptop-off recording of YouTube, add a Netscape
+`cookies.txt` exported from a browser logged into YouTube:
+
+1. Install a cookie export extension in Chrome/Firefox.
+2. Log in to YouTube.
+3. Export cookies as `cookies.txt`.
+4. Add a repository secret named `YT_COOKIES` and paste the full file contents.
+
+The workflow writes the secret to `/home/runner/youtube_cookies.txt`; cloud_run.py passes it to
+yt-dlp and streamlink. The secret is hidden in GitHub Actions and never appears on the static site.
+
 ## Cost
 
 - GitHub: free public repository with free Actions minutes, no card required.
