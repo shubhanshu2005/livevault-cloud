@@ -68,23 +68,49 @@ def youtube_url(ident: str) -> str:
     return f"https://www.youtube.com/@{ident}/live"
 
 
+def streamlink_probe(url: str) -> str:
+    cmd = [sys.executable, "-m", "streamlink", "--stream-url",
+           "--default-stream", "best", url, "best"]
+    try:
+        done = subprocess.run(cmd, capture_output=True, text=True, timeout=90)
+    except Exception as exc:
+        log(f"streamlink probe failed: {exc}")
+        return ""
+    for line in done.stdout.splitlines():
+        candidate = line.strip()
+        if candidate.startswith("http://") or candidate.startswith("https://"):
+            return candidate
+    return ""
+
+
 def detect_youtube(ident: str) -> dict | None:
     url = youtube_url(ident)
+    info: dict = {}
     cmd = [sys.executable, "-m", "yt_dlp", "--dump-single-json", "--skip-download",
            "--no-warnings", url]
     try:
         done = subprocess.run(cmd, capture_output=True, text=True, timeout=90)
+        if done.returncode == 0 and done.stdout.strip():
+            info = json.loads(done.stdout)
     except Exception as exc:
-        log(f"youtube detect failed for {ident}: {exc}")
+        log(f"youtube detect metadata failed for {ident}: {exc}")
+
+    live_status = str(info.get("live_status") or "")
+    if live_status == "is_live":
+        return {
+            "platform": "youtube",
+            "id": str(info.get("id") or ""),
+            "title": str(info.get("title") or ident),
+            "url": url,
+            "slug": ident,
+        }
+
+    probe = streamlink_probe(url)
+    if not probe:
+        log(f"youtube offline for {ident} (yt-dlp status={live_status or 'none'}; streamlink=no stream)")
         return None
-    if done.returncode != 0:
-        return None
-    try:
-        info = json.loads(done.stdout)
-    except Exception:
-        return None
-    if info.get("live_status") != "is_live":
-        return None
+
+    log(f"youtube live by streamlink fallback for {ident} (yt-dlp status={live_status or 'none'})")
     return {
         "platform": "youtube",
         "id": str(info.get("id") or ""),
