@@ -19,6 +19,21 @@ from Google Drive and commits them back to the repo. GitHub Pages then serves th
 Public Drive links are cached in `docs/links.json`, so only newly uploaded videos need a new
 `rclone link` call.
 
+## Phone control
+
+The page has a **Control** section built for phone use:
+
+- **Run a check now** opens the GitHub Actions workflow page. Tap `Run workflow`, then the blue `Run workflow` button.
+- **Add or remove channels** opens `channels.json` on GitHub. Edit, commit, and the next run picks up the new list.
+- **Open Drive folder** opens the LiveVault folder in Google Drive.
+
+Viewing needs no login. Control actions need GitHub or Google login once on the phone. No API token is stored in the static site.
+
+Add the page to the phone home screen:
+
+- Android Chrome: menu → `Add to Home screen`.
+- iPhone Safari: Share → `Add to Home Screen`.
+
 ## Cost
 
 - GitHub: free public repository with free Actions minutes, no card required.
