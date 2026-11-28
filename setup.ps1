@@ -61,8 +61,7 @@ $conf = Join-Path $env:APPDATA "rclone\rclone.conf"
 if (-not (Test-Path $conf)) {
   throw "rclone config not found at $conf. Run LiveVault\cloud-setup.bat first."
 }
-$confText = Get-Content -Path $conf -Raw -Encoding UTF8
-& $gh secret set RCLONE_CONF --body $confText
+& $gh secret set RCLONE_CONF --body-file $conf
 if ($LASTEXITCODE -ne 0) { throw "Could not set RCLONE_CONF secret." }
 
 & $gh workflow enable livevault-cloud.yml
