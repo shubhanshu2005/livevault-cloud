@@ -344,6 +344,9 @@ def main() -> int:
     with ThreadPoolExecutor(max_workers=CONCURRENCY) as pool:
         results = list(pool.map(record_one, channels))
 
+    results_file = ROOT / ".site-results.json"
+    results_file.write_text(json.dumps(results, ensure_ascii=False, indent=2), encoding="utf-8")
+
     uploaded = [r for r in results if r.get("status") == "uploaded"]
     offline = [r for r in results if r.get("status") == "offline"]
     errors = [r for r in results if r.get("status") == "error"]

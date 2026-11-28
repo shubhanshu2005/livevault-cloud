@@ -9,6 +9,9 @@ concurrency:
   group: livevault-cloud
   cancel-in-progress: false
 
+permissions:
+  contents: write
+
 jobs:
   record:
     runs-on: ubuntu-latest
@@ -52,6 +55,24 @@ jobs:
 
       - name: Poll, record and upload
         run: python cloud_run.py
+
+      - name: Publish static site data
+        if: always()
+        run: python publish_site.py
+
+      - name: Commit site data
+        if: always()
+        run: |
+          set -e
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/library.json docs/status.json docs/links.json
+          if git diff --cached --quiet; then
+            echo "site data unchanged"
+          else
+            git commit -m "Update LiveVault site data"
+            git push
+          fi
 
       - name: Save logs
         if: always()

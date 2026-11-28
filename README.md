@@ -3,6 +3,22 @@
 Records watched Kick/YouTube channels on GitHub's free runners and uploads each
 finished segment to the same Google Drive folder. Your laptop can be completely off.
 
+## Static web link
+
+The always-on web page is published with GitHub Pages from the `docs/` folder:
+
+```text
+https://shubhanshu2005.github.io/livevault-cloud/
+```
+
+Open that link on any device. It shows the channel watchlist and the Drive video library.
+No local app, local server, or code rerun is needed.
+
+After every GitHub run, `publish_site.py` refreshes `docs/library.json` and `docs/status.json`
+from Google Drive and commits them back to the repo. GitHub Pages then serves the updated page.
+Public Drive links are cached in `docs/links.json`, so only newly uploaded videos need a new
+`rclone link` call.
+
 ## Cost
 
 - GitHub: free public repository with free Actions minutes, no card required.

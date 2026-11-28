@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="LiveVault — auto-updating cloud archive of recorded Kick and YouTube live streams.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2356cdf2'/%3E%3Ctext x='32' y='43' font-size='30' font-family='Arial' font-weight='700' text-anchor='middle' fill='%2307101a'%3ELV%3C/text%3E%3C/svg%3E">
+  <title>LiveVault — Live Stream Archive</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="glow glow-a"></div>
+  <div class="glow glow-b"></div>
+
+  <header class="topbar">
+    <a class="brand" href="./" aria-label="LiveVault home">
+      <span class="brand-mark">LV</span>
+      <span class="brand-name">LiveVault</span>
+    </a>
+    <nav class="topnav" aria-label="Primary">
+      <a href="#channels">Channels</a>
+      <a href="#library">Library</a>
+      <a href="https://github.com/shubhanshu2005/livevault-cloud/actions" target="_blank" rel="noreferrer">Runner</a>
+    </nav>
+  </header>
+
+  <main class="page">
+    <section class="hero">
+      <div class="hero-copy">
+        <div class="eyebrow"><span class="pulse"></span> Always-on cloud recorder</div>
+        <h1>Your streams, already saved.</h1>
+        <p class="lede">LiveVault checks your channels every 30 minutes from GitHub, records what is live, and drops finished MP4s into Google Drive. No laptop process. No rerun needed.</p>
+        <div class="hero-actions">
+          <a class="button primary" href="#library">Open library</a>
+          <a class="button secondary" href="https://drive.google.com/drive/my-drive" target="_blank" rel="noreferrer">Open Drive</a>
+        </div>
+      </div>
+      <div class="hero-panel" id="hero-panel">
+        <div class="hero-panel-top">
+          <span class="dot green"></span>
+          <span id="runner-state">Checking runner…</span>
+        </div>
+        <div class="hero-stat">
+          <span class="hero-number" id="video-count">—</span>
+          <span class="hero-label">recorded videos</span>
+        </div>
+        <div class="hero-grid">
+          <div><span id="recorded-count">—</span><small>last run recorded</small></div>
+          <div><span id="channel-count">—</span><small>watched channels</small></div>
+          <div><span id="storage-total">—</span><small>Drive archive size</small></div>
+          <div><span id="last-update">—</span><small>last update</small></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="channels">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Watchlist</div>
+          <h2>Channels</h2>
+        </div>
+        <p class="section-note" id="status-note">Loading the latest GitHub check…</p>
+      </div>
+      <div class="channel-grid" id="channel-grid">
+        <div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div>
+        <div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div>
+      </div>
+    </section>
+
+    <section class="section" id="library">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Google Drive archive</div>
+          <h2>Library</h2>
+        </div>
+        <p class="section-note">Play or download any finished recording. Data refreshes automatically after every GitHub run.</p>
+      </div>
+
+      <div class="toolbar">
+        <label class="search" for="search">
+          <span class="search-icon">⌕</span>
+          <input id="search" type="search" placeholder="Search by channel, stream, or date" autocomplete="off">
+        </label>
+        <div class="filters" role="group" aria-label="Library filters">
+          <button class="filter active" data-filter="all">All</button>
+          <button class="filter" data-filter="today">Today</button>
+          <button class="filter" data-filter="youtube">YouTube</button>
+          <button class="filter" data-filter="kick">Kick</button>
+        </div>
+      </div>
+
+      <div class="library-grid" id="library-grid">
+        <div class="skeleton tall"></div><div class="skeleton tall"></div><div class="skeleton tall"></div>
+      </div>
+      <div class="empty" id="empty" hidden>No videos match this view.</div>
+    </section>
+  </main>
+
+  <footer>
+    <span>LiveVault</span>
+    <span>Recorder: GitHub Actions · Storage: Google Drive · Updates: every 30 minutes</span>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="app.js" defer></script>
+</body>
+</html>

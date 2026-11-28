@@ -3,3 +3,4 @@ logs/
 test-channels.json
 __pycache__/
 *.pyc
+.site-results.json

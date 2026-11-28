@@ -1,0 +1,62 @@
+{
+  "generated_at": "2026-11-28T06:39:49Z",
+  "runner": "GitHub Actions",
+  "schedule": "every 30 minutes",
+  "segment_seconds": 3000,
+  "remote": "gdrive:LiveVault",
+  "summary": {
+    "recorded": 0,
+    "offline": 6,
+    "errors": 0
+  },
+  "channels": [
+    {
+      "name": "pb7live",
+      "ident": "pb7live",
+      "platform": "kick",
+      "status": "offline",
+      "detail": "",
+      "bytes": 0
+    },
+    {
+      "name": "uziilive",
+      "ident": "uziilive",
+      "platform": "kick",
+      "status": "offline",
+      "detail": "",
+      "bytes": 0
+    },
+    {
+      "name": "us-tarun1",
+      "ident": "us-tarun1",
+      "platform": "kick",
+      "status": "offline",
+      "detail": "",
+      "bytes": 0
+    },
+    {
+      "name": "rishuomelive",
+      "ident": "rishuomelive",
+      "platform": "kick",
+      "status": "offline",
+      "detail": "",
+      "bytes": 0
+    },
+    {
+      "name": "@Ujxlivee2.0",
+      "ident": "Ujxlivee2.0",
+      "platform": "youtube",
+      "status": "offline",
+      "detail": "",
+      "bytes": 0
+    },
+    {
+      "name": "@LordKaosLive",
+      "ident": "LordKaosLive",
+      "platform": "youtube",
+      "status": "offline",
+      "detail": "",
+      "bytes": 0
+    }
+  ]
+}
