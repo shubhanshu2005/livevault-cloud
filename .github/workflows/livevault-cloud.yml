@@ -14,7 +14,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 58
     env:
-      RCLONE_CONFIG: ${{ runner.temp }}/rclone.conf
+      RCLONE_CONFIG: /home/runner/rclone.conf
       SEGMENT_SECONDS: "3000"
       MAX_WORKERS: "4"
     steps:
